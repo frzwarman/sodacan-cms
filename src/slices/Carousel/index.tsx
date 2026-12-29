@@ -15,6 +15,7 @@ import clsx from "clsx";
 import { WavyCircles } from "./WavyCircles";
 import { Group } from "three";
 import gsap from "gsap";
+import { calm } from "@/hooks/calm";
 
 const SPINS_ON_CHANGE = 8;
 
@@ -25,6 +26,9 @@ const FLAVORS: {
 }[] = [
   { flavor: "festival", color: "#710523", name: "Festival" },
   { flavor: "tribune", color: "#572981", name: "Tribune" },
+  { flavor: "innerspeaker", color: "#1F5F4A", name: "Innerspeaker" },
+  { flavor: "lonerism", color: "#6B4A12", name: "Lonerism" },
+  { flavor: "slowRush", color: "#A8121A", name: "The Slow Rush" },
 ];
 
 /**
@@ -39,21 +43,24 @@ const Carousel = ({ slice }: CarouselProps): JSX.Element => {
   const [currentFlavorIndex, setCurrentFlavorIndex] = useState(0);
 
   const sodaCanRef = useRef<Group>(null);
+  const turn = useRef<gsap.core.Timeline>();
+  const at = useRef(0);
 
-  function changeFlavor(index: number) {
+  function changeFlavor(step: 1 | -1) {
     if (!sodaCanRef.current) return;
 
-    const nextIndex = (index + FLAVORS.length) % FLAVORS.length;
+    // a second click finishes the turn that is still going on
+    turn.current?.progress(1);
+    const nextIndex = (at.current + step + FLAVORS.length) % FLAVORS.length;
+    at.current = nextIndex;
 
-    const tl = gsap.timeline();
+    const spin = calm() ? 0 : Math.PI * 2 * SPINS_ON_CHANGE;
+    const tl = (turn.current = gsap.timeline());
 
     tl.to(
       sodaCanRef.current.rotation,
       {
-        y:
-          index > currentFlavorIndex
-            ? `-=${Math.PI * 2 * SPINS_ON_CHANGE}`
-            : `+=${Math.PI * 2 * SPINS_ON_CHANGE}`,
+        y: step > 0 ? `-=${spin}` : `+=${spin}`,
         ease: "power2.inOut",
         duration: 1,
       },
@@ -86,14 +93,14 @@ const Carousel = ({ slice }: CarouselProps): JSX.Element => {
       data-slice-variation={slice.variation}
       className="carousel relative grid h-screen grid-rows-[auto,4fr,auto] justify-center overflow-hidden bg-white py-12 text-white"
     >
-      <div className="background pointer-events-none absolute inset-0 bg-[#710523] opacity-50" />
+      <div className="background pointer-events-none absolute inset-0 bg-[#710523] opacity-75" />
       <WavyCircles className="absolute left-1/2 top-1/2 h-[120vmin] -translate-x-1/2 -translate-y-1/2 text-[#710523]" />
-      <h2 className="relative text-center text-5xl font-bold">
+      <h2 className="relative px-4 text-center text-4xl font-bold sm:text-5xl">
         <PrismicText field={slice.primary.heading} />
       </h2>
       <div className="grid grid-cols-[auto,auto,auto] items-center">
         <ArrowButton
-          onClick={() => changeFlavor(currentFlavorIndex + 1)}
+          onClick={() => changeFlavor(-1)}
           direction="left"
           label="Previous Flavor"
         />
@@ -114,13 +121,13 @@ const Carousel = ({ slice }: CarouselProps): JSX.Element => {
           <directionalLight intensity={6} position={[0, 1, 1]} />
         </View>
         <ArrowButton
-          onClick={() => changeFlavor(currentFlavorIndex - 1)}
+          onClick={() => changeFlavor(1)}
           direction="right"
           label="Next Flavor"
         />
       </div>
       <div className="text-area relative mx-auto text-center">
-        <div className="text-wrapper text-4xl font-medium">
+        <div aria-live="polite" className="text-wrapper text-4xl font-medium">
           <p>{FLAVORS[currentFlavorIndex].name}</p>
         </div>
         <div className="mt-2 text-2xl font-normal opacity-90">
@@ -147,7 +154,7 @@ function ArrowButton({
   return (
     <button
       onClick={onClick}
-      className="size-12 rounded-full border-2 border-white bg-white/10 p-3 opacity-85 ring-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-4 md:size-16 lg:size-20"
+      className="relative size-12 rounded-full border-2 border-white bg-white/10 p-3 opacity-85 ring-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-4 md:size-16 lg:size-20"
     >
       <ArrowIcon className={clsx(direction === "right" && "-scale-x-100")} />
       <span className="sr-only">{label}</span>

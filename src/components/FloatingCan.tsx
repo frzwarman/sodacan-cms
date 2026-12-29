@@ -1,6 +1,7 @@
 "use client";
 
 import { Float } from "@react-three/drei";
+import { calm } from "@/hooks/calm";
 import { SodaCan, SodaCanProps } from "./SodaCan";
 import { forwardRef, ReactNode } from "react";
 import { Group } from "three";
@@ -30,7 +31,7 @@ const FloatingCan = forwardRef<Group, FloatingCanProps>(
     return (
       <group ref={ref} {...props}>
         <Float
-          speed={floatSpeed}
+          speed={calm() ? 0 : floatSpeed}
           rotationIntensity={rotationIntensity}
           floatIntensity={floatIntensity}
           floatingRange={floatingRange}

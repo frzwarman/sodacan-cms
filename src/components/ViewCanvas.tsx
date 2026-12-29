@@ -1,19 +1,18 @@
 "use client";
 import { Canvas } from "@react-three/fiber";
 import { View } from "@react-three/drei";
-import { Suspense } from "react";
-import dynamic from "next/dynamic";
+import { Component, ReactNode, Suspense } from "react";
 
-const Loader = dynamic(
-  () => import("@react-three/drei").then((mod) => mod.Loader),
-  { ssr: false },
-);
+/** No WebGL, or a file of the scene did not arrive: the page stays, without the cans. */
+class Page extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render = () => (this.state.failed ? null : this.props.children);
+}
 
-type Props = {};
-
-export default function ViewCanvas({}: Props) {
+export default function ViewCanvas() {
   return (
-    <>
+    <Page>
       <Canvas
         style={{
           position: "fixed",
@@ -35,7 +34,6 @@ export default function ViewCanvas({}: Props) {
           <View.Port />
         </Suspense>
       </Canvas>
-      <Loader />
-    </>
+    </Page>
   );
 }

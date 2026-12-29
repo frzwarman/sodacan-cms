@@ -8,7 +8,8 @@ import {
   SliceComponentProps,
 } from "@prismicio/react";
 import { View } from "@react-three/drei";
-import Scene from "./Scene";
+import { useWide } from "@/hooks/useWide";
+import Scene, { CanAbove } from "./Scene";
 
 /**
  * Props for `AlternatingText`.
@@ -20,6 +21,8 @@ export type AlternatingTextProps =
  * Component for "AlternatingText" Slices.
  */
 const AlternatingText = ({ slice }: AlternatingTextProps): JSX.Element => {
+  const isWide = useWide();
+
   return (
     <Bounded
       data-slice-type={slice.slice_type}
@@ -28,15 +31,26 @@ const AlternatingText = ({ slice }: AlternatingTextProps): JSX.Element => {
     >
       <div>
         <div className="relative grid">
-          <View className="alternating-text-view absolute left-0 top-0 h-screen w-full">
-            <Scene />
-          </View>
+          {isWide && (
+            <View className="alternating-text-view absolute left-1/2 top-0 -ml-[50vw] h-screen w-screen">
+              <Scene />
+            </View>
+          )}
           {slice.primary.text_group.map((item, index) => (
             <div
               key={asText(item.heading)}
-              className="alternating-section grid h-screen place-items-center gap-x-12 md:grid-cols-2"
+              className="alternating-section grid h-screen place-content-center gap-x-12 gap-y-6 md:landscape:grid-cols-2 md:landscape:place-content-stretch md:landscape:place-items-center"
             >
-              <div className={index % 2 === 0 ? "col-start-1" : "col-start-2"}>
+              {!isWide && (
+                <View className="h-[46vh] w-[calc(100vw-2rem)]">
+                  <CanAbove index={index} />
+                </View>
+              )}
+              <div
+                className={
+                  index % 2 === 0 ? "col-start-1" : "md:landscape:col-start-2"
+                }
+              >
                 <h2 className="text-balance text-6xl font-bold">
                   <PrismicText field={item.heading} />
                 </h2>

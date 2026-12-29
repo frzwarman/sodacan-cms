@@ -2,12 +2,14 @@
 
 import { SVGProps } from "react";
 import { gsap } from "gsap";
+import { calm } from "@/hooks/calm";
 import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
 export function WavyCircles(props: SVGProps<SVGSVGElement>) {
   useGSAP(() => {
+    if (calm()) return;
     gsap.to(".wavy-circles-inner", {
       transformOrigin: "center",
       rotate: "360",

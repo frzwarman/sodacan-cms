@@ -7,6 +7,7 @@ import { Cloud, Clouds, Environment, Text } from "@react-three/drei";
 import { useRef } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
+import { calm } from "@/hooks/calm";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -25,10 +26,11 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
   const cloudsRef = useRef<THREE.Group>(null);
   const wordsRef = useRef<THREE.Group>(null);
 
-  const ANGLE = 75 * (Math.PI / 180);
+  // steeper on a phone, so that the words stay between its edges
+  const angle = () => (innerWidth < 600 ? 86 : 75) * (Math.PI / 180);
 
-  const getXPosition = (distance: number) => distance * Math.cos(ANGLE);
-  const getYPosition = (distance: number) => distance * Math.sin(ANGLE);
+  const getXPosition = (distance: number) => distance * Math.cos(angle());
+  const getYPosition = (distance: number) => distance * Math.sin(angle());
 
   const getXYPosition = (distance: number) => ({
     x: getXPosition(distance),
@@ -55,36 +57,40 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
       { ...getXYPosition(7), z: 2 },
     );
 
-    gsap.to(canRef.current.rotation, {
-      y: Math.PI * 2,
-      duration: 1.7,
-      repeat: -1,
-      ease: "none",
-    });
+    if (!calm())
+      gsap.to(canRef.current.rotation, {
+        y: Math.PI * 2,
+        duration: 1.7,
+        repeat: -1,
+        ease: "none",
+      });
 
     const DISTANCE = 15;
     const DURATION = 6;
 
-    gsap.set([cloud2Ref.current.position, cloud1Ref.current.position], {
-      ...getXYPosition(DISTANCE),
-    });
+    // with less motion the clouds stand still around the can
+    if (!calm()) {
+      gsap.set([cloud2Ref.current.position, cloud1Ref.current.position], {
+        ...getXYPosition(DISTANCE),
+      });
 
-    gsap.to(cloud1Ref.current.position, {
-      y: `+=${getYPosition(DISTANCE * 2)}`,
-      x: `+=${getXPosition(DISTANCE * -2)}`,
-      ease: "none",
-      repeat: -1,
-      duration: DURATION,
-    });
+      gsap.to(cloud1Ref.current.position, {
+        y: `+=${getYPosition(DISTANCE * 2)}`,
+        x: `+=${getXPosition(DISTANCE * -2)}`,
+        ease: "none",
+        repeat: -1,
+        duration: DURATION,
+      });
 
-    gsap.to(cloud2Ref.current.position, {
-      y: `+=${getYPosition(DISTANCE * 2)}`,
-      x: `+=${getXPosition(DISTANCE * -2)}`,
-      ease: "none",
-      repeat: -1,
-      delay: DURATION / 2,
-      duration: DURATION,
-    });
+      gsap.to(cloud2Ref.current.position, {
+        y: `+=${getYPosition(DISTANCE * 2)}`,
+        x: `+=${getXPosition(DISTANCE * -2)}`,
+        ease: "none",
+        repeat: -1,
+        delay: DURATION / 2,
+        duration: DURATION,
+      });
+    }
 
     const scrollTl = gsap.timeline({
       scrollTrigger: {
@@ -97,11 +103,8 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
     });
 
     scrollTl
-      .to("body", {
-        backgroundColor: "#C0F0F5",
-        overwrite: "auto",
-        duration: 0.1,
-      })
+      // its own colour, not the body's: Hero has that one, and two of them left the first screen green on the way back
+      .to(".skydive", { backgroundColor: "#C0F0F5", duration: 0.1 })
       .to(cloudsRef.current.position, { z: 0, duration: 0.3 }, 0)
       .to(canRef.current.position, {
         x: 0,
@@ -145,7 +148,7 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
         </FloatingCan>
       </group>
 
-      <Clouds ref={cloudsRef}>
+      <Clouds ref={cloudsRef} texture="/cloud.webp">
         <Cloud ref={cloud1Ref} bounds={[10, 10, 2]} />
         <Cloud ref={cloud2Ref} bounds={[10, 10, 2]} />
       </Clouds>
@@ -169,12 +172,13 @@ function ThreeText({
 }) {
   const words = sentence.toUpperCase().split(" ");
   const material = new THREE.MeshLambertMaterial();
-  const isDektop = useMediaQuery("(min-width: 950px)", true);
+  const isDesktop = useMediaQuery("(min-width: 950px)", true);
+  const isPhone = useMediaQuery("(max-width: 599px)", false);
 
   return words.map((word: string, wordIndex: number) => (
     <Text
       key={`${wordIndex}-${word}`}
-      scale={isDektop ? 1 : 0.5}
+      scale={isDesktop ? 1 : isPhone ? 0.32 : 0.5}
       color={color}
       material={material}
       font="/fonts/Alpino-Variable.woff"

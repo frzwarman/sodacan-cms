@@ -1,17 +1,23 @@
 "use client";
 
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useEnvironment, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
+// three's own copy of the decoder, so that no other host is needed
+useGLTF.setDecoderPath("/draco/");
 useGLTF.preload("/Soda-can.gltf");
 
 const flavorTextures = {
-  festival: "/labels/tame-impala.png",
-  tribune: "/labels/tame-impala1.png",
-  innerspeaker: "/labels/innerspeaker.png",
-  slowRush: "/labels/slow-rush.png",
-  lonerism: "/labels/lonerism.png",
+  festival: "/labels/tame-impala.webp",
+  tribune: "/labels/tame-impala1.webp",
+  innerspeaker: "/labels/innerspeaker.webp",
+  slowRush: "/labels/slow-rush.webp",
+  lonerism: "/labels/lonerism.webp",
 };
+
+// all at once, not one after the other: the first cans are on screen sooner
+useTexture.preload(Object.values(flavorTextures));
+useEnvironment.preload({ files: "/hdr/lobby.hdr" });
 
 const metalMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.3,

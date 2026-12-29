@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { draftMode } from "next/headers";
 import { PrismicPreview } from "@prismicio/next";
 import { repositoryName } from "@/prismicio";
 import "./app.css";
@@ -28,7 +29,10 @@ export default function RootLayout({
         </main>
         <Footer />
       </body>
-      <PrismicPreview repositoryName={repositoryName} />
+      {/* the editor's toolbar comes from Prismic: only for who opened a preview there */}
+      {draftMode().isEnabled && (
+        <PrismicPreview repositoryName={repositoryName} />
+      )}
     </html>
   );
 }

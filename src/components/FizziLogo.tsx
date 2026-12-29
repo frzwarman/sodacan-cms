@@ -4,7 +4,9 @@ import clsx from "clsx";
 export function FizziLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      className="fizzi-logo bg-azure rounded-full border-b-2 px-2"
+      className="fizzi-logo px-2"
+      role="img"
+      aria-label="FRZ"
       width="100"
       height="97"
       viewBox="0 0 253 97"
